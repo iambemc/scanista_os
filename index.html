@@ -4,1344 +4,160 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Scanista OS — Governed AI Workforce</title>
-  <meta name="description" content="Scanista OS enables businesses to deploy a governed AI workforce through seat-based AI systems with human oversight." />
 
-  <!-- Tailwind CSS (required) -->
+  <meta name="description" content="Scanista OS is a decision-support AI platform designed for regulated environments including education and healthcare, with human oversight and auditability." />
+
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
   <style>
-    :root{
-      --scanista-yellow:#facc15;
-      --scanista-black:#000;
-      --scanista-zinc:#0a0a0a;
-    }
-
-    html{ scroll-behavior:smooth; }
-
-    /* Motion-safe: respect Reduce Motion */
-    @media (prefers-reduced-motion: reduce) {
-      .motion-safe-anim, .data-packet, .data-line { animation: none !important; transition: none !important; }
-    }
-
-    /* Seat Flow */
-    .seat-card {
-      border: 1px solid #27272a;
-      border-radius: 18px;
-      padding: 22px;
-      width: 100%;
-      text-align: left;
-      cursor: pointer;
-      position: relative;
-      transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease, background .25s ease;
-      background: rgba(10,10,10,0.6);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-    .seat-card:hover {
-      border-color: rgba(250,204,21,0.55);
-      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
-      transform: translateY(-2px);
-    }
-    .seat-card[aria-selected="true"]{
-      border-color: rgba(250,204,21,0.95);
-      box-shadow: 0 22px 60px rgba(250,204,21,0.12), 0 18px 40px rgba(0,0,0,0.55);
-      background: rgba(10,10,10,0.82);
-    }
-
-    /* Background grid + glow */
-    .grid-bg{
-      background-image:
-        radial-gradient(circle at 20% 10%, rgba(250,204,21,0.18), transparent 40%),
-        radial-gradient(circle at 80% 20%, rgba(250,204,21,0.10), transparent 42%),
-        radial-gradient(circle at 60% 80%, rgba(250,204,21,0.08), transparent 46%),
-        linear-gradient(to bottom, rgba(0,0,0,0.65), rgba(0,0,0,0.95)),
-        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px),
-        linear-gradient(0deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-      background-size: auto, auto, auto, auto, 64px 64px, 64px 64px;
-      background-position: center, center, center, center, center, center;
-    }
-
-    /* Data flow animation */
-    .flow-wrap{ position: relative; overflow: hidden; }
-    .data-line{
-      position:absolute;
-      left:-20%;
-      right:-20%;
-      top: 20%;
-      height:1px;
-      background: linear-gradient(90deg, transparent, rgba(250,204,21,0.35), transparent);
-      animation: sweep 5.8s linear infinite;
-      opacity:0.75;
-    }
-    .data-line:nth-child(2){ top: 44%; animation-duration: 7.2s; opacity:0.55; }
-    .data-line:nth-child(3){ top: 68%; animation-duration: 6.4s; opacity:0.45; }
-
-    .data-packet{
-      position:absolute;
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--scanista-yellow);
-      box-shadow: 0 0 18px rgba(250,204,21,0.65);
-      top: calc(44% - 5px);
-      left: -10%;
-      animation: packet 4.4s linear infinite;
-    }
-
-    @keyframes sweep {
-      0%{ transform: translateX(-25%); }
-      100%{ transform: translateX(25%); }
-    }
-    @keyframes packet {
-      0%{ transform: translateX(-15vw); opacity:0; }
-      10%{ opacity:1; }
-      80%{ opacity:1; }
-      100%{ transform: translateX(120vw); opacity:0; }
-    }
-
-    /* Subtle shimmer border */
-    .shimmer{
-      position: relative;
-      isolation:isolate;
-    }
-    .shimmer:before{
-      content:"";
-      position:absolute;
-      inset:-1px;
-      border-radius: 20px;
-      background: linear-gradient(120deg, transparent, rgba(250,204,21,0.16), transparent);
-      filter: blur(10px);
-      opacity: 0.7;
-      z-index:-1;
-    }
-
-    /* Modal */
-    .modal-backdrop[aria-hidden="true"]{ display:none; }
-
-    /* Code-like tag */
-    .pill{
-      border:1px solid rgba(250,204,21,0.28);
-      background: rgba(250,204,21,0.08);
+    html { scroll-behavior: smooth; }
+    :root { --scanista-yellow:#facc15; }
+    .pill {
+      border:1px solid rgba(250,204,21,0.3);
+      background:rgba(250,204,21,0.1);
     }
   </style>
 </head>
 
-<body class="min-h-screen bg-black text-zinc-100 selection:bg-[rgba(250,204,21,0.25)] selection:text-zinc-100">
-  <!-- Top nav -->
-  <header class="sticky top-0 z-40 border-b border-zinc-800/70 bg-black/60 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-      <a href="#top" class="flex items-center gap-2">
-        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950">
-          <span class="h-2.5 w-2.5 rounded-full bg-[#facc15] shadow-[0_0_18px_rgba(250,204,21,0.55)]"></span>
-        </span>
-        <div class="leading-tight">
-          <div class="text-sm font-semibold tracking-wide">Scanista OS</div>
-          <div class="text-[11px] text-zinc-400">Governed AI Workforce</div>
-        </div>
-      </a>
+<body class="bg-black text-zinc-100">
 
-      <nav class="hidden items-center gap-6 text-sm text-zinc-300 md:flex">
-        <a class="hover:text-white" href="#product">Product</a>
-        <a class="hover:text-white" href="#governance">Governance</a>
-        <a class="hover:text-white" href="#seats">Seats</a>
-        <a class="hover:text-white" href="#pricing">Pricing</a>
-        <a class="hover:text-white" href="#security">Security</a>
-        <a class="hover:text-white" href="#faq">FAQ</a>
-      </nav>
-
-      <div class="flex items-center gap-2">
-        <button id="openDemoTop" class="hidden rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 hover:border-zinc-700 md:inline-flex">Request demo</button>
-        <button id="mobileMenuBtn" class="inline-flex rounded-xl border border-zinc-800 bg-zinc-950 p-2 text-zinc-200 hover:border-zinc-700 md:hidden" aria-expanded="false" aria-controls="mobileMenu">
-          <span class="sr-only">Open menu</span>
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-5 w-5">
-            <path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div id="mobileMenu" class="hidden border-t border-zinc-800/70 bg-black/70 backdrop-blur md:hidden">
-      <div class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 text-sm text-zinc-300">
-        <a class="rounded-lg px-3 py-2 hover:bg-zinc-900" href="#product">Product</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-zinc-900" href="#governance">Governance</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-zinc-900" href="#seats">Seats</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-zinc-900" href="#pricing">Pricing</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-zinc-900" href="#security">Security</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-zinc-900" href="#faq">FAQ</a>
-        <button id="openDemoMobile" class="mt-2 rounded-xl bg-[#facc15] px-4 py-2 text-sm font-semibold text-black hover:brightness-95">Request demo</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Hero -->
-  <main id="top" class="grid-bg flow-wrap relative">
-    <div class="data-line motion-safe-anim"></div>
-    <div class="data-line motion-safe-anim"></div>
-    <div class="data-line motion-safe-anim"></div>
-    <div class="data-packet motion-safe-anim"></div>
-
-    <section class="mx-auto max-w-7xl px-4 py-16 md:py-20">
-      <div class="grid items-start gap-10 md:grid-cols-12">
-        <div class="md:col-span-7">
-          <div class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-black/40 px-3 py-1 text-xs text-zinc-300">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#facc15]"></span>
-            Seat-based AI systems with human oversight
-          </div>
-          <h1 class="mt-4 text-4xl font-semibold tracking-tight text-white md:text-6xl">
-            Deploy a <span class="text-[#facc15]">governed AI workforce</span>—not a chat tool.
-          </h1>
-          <p class="mt-5 max-w-2xl text-base leading-relaxed text-zinc-300 md:text-lg">
-            Scanista OS turns business functions into accountable AI seats: policy-bound, auditable, and designed for human-in-the-loop control.
-            Scale capacity without sacrificing governance.
-          </p>
-
-          <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button id="openDemoHero" class="rounded-xl bg-[#facc15] px-5 py-3 text-sm font-semibold text-black hover:brightness-95">Request a demo</button>
-            <a href="#seats" class="rounded-xl border border-zinc-800 bg-black/40 px-5 py-3 text-sm font-semibold text-zinc-100 hover:border-zinc-700">Explore seats</a>
-            <div class="text-xs text-zinc-400 sm:ml-2">
-              <span class="inline-flex items-center gap-2">
-                <span class="pill rounded-full px-2 py-1">Audit trail</span>
-                <span class="pill rounded-full px-2 py-1">RBAC</span>
-                <span class="pill rounded-full px-2 py-1">Approvals</span>
-              </span>
-            </div>
-          </div>
-
-          <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-2xl font-semibold text-white">Seat-based</div>
-              <div class="mt-1 text-xs text-zinc-400">Clear accountability</div>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-2xl font-semibold text-white">Policy-first</div>
-              <div class="mt-1 text-xs text-zinc-400">Guardrails by default</div>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-2xl font-semibold text-white">Human review</div>
-              <div class="mt-1 text-xs text-zinc-400">Approval workflows</div>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-2xl font-semibold text-white">Auditable</div>
-              <div class="mt-1 text-xs text-zinc-400">Trace every action</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="md:col-span-5">
-          <div class="shimmer rounded-[22px] border border-zinc-800 bg-black/50 p-5">
-            <div class="flex items-start justify-between gap-4">
-              <div>
-                <div class="text-sm font-semibold text-white">Governance Console</div>
-                <div class="mt-1 text-xs text-zinc-400">A quick simulation of how seats execute with oversight.</div>
-              </div>
-              <span class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 px-3 py-1 text-xs text-zinc-300">
-                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-                Live demo
-              </span>
-            </div>
-
-            <div class="mt-4 grid gap-3">
-              <div class="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-4">
-                <div class="flex items-center justify-between">
-                  <div class="text-sm font-semibold">Human approval required</div>
-                  <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-400">
-                    <input id="toggleApproval" type="checkbox" class="h-4 w-4 rounded border-zinc-700 bg-zinc-950" checked>
-                    <span>On</span>
-                  </label>
-                </div>
-                <div class="mt-2 text-xs text-zinc-400">Seat proposals are held until a reviewer approves.</div>
-              </div>
-
-              <div class="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-4">
-                <div class="flex items-center justify-between">
-                  <div class="text-sm font-semibold">PII redaction</div>
-                  <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-400">
-                    <input id="togglePII" type="checkbox" class="h-4 w-4 rounded border-zinc-700 bg-zinc-950" checked>
-                    <span>On</span>
-                  </label>
-                </div>
-                <div class="mt-2 text-xs text-zinc-400">Sensitive fields are masked in prompts and logs.</div>
-              </div>
-
-              <div class="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-4">
-                <div class="flex items-center justify-between">
-                  <div class="text-sm font-semibold">Action scope: CRM</div>
-                  <span class="rounded-full border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-300">Limited</span>
-                </div>
-                <div class="mt-2 text-xs text-zinc-400">Seats can read opportunities; writes require approval.</div>
-              </div>
-
-              <div class="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-4">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <div class="text-sm font-semibold">Run a sample task</div>
-                    <div class="text-xs text-zinc-400">"Draft a QBR summary for Acme Corp."</div>
-                  </div>
-                  <button id="runTask" class="rounded-xl bg-white px-3 py-2 text-xs font-semibold text-black hover:bg-zinc-100">Run</button>
-                </div>
-                <div id="taskResult" class="mt-3 hidden rounded-xl border border-zinc-800 bg-black/40 p-3 text-xs text-zinc-200"></div>
-              </div>
-
-              <div class="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-4">
-                <div class="flex items-center justify-between">
-                  <div class="text-sm font-semibold">Audit log</div>
-                  <button id="clearLog" class="rounded-lg border border-zinc-800 bg-black/40 px-2 py-1 text-xs text-zinc-200 hover:border-zinc-700">Clear</button>
-                </div>
-                <div id="auditLog" class="mt-3 max-h-36 space-y-2 overflow-auto pr-1 text-xs text-zinc-300"></div>
-              </div>
-            </div>
-          </div>
-
-          <p class="mt-4 text-xs text-zinc-400">
-            This page is a concept demo. Replace simulation hooks with your real connectors and policy engine.
-          </p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Product -->
-  <section id="product" class="mx-auto max-w-7xl px-4 py-16">
-    <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-      <div>
-        <h2 class="text-3xl font-semibold tracking-tight text-white">A workforce model for AI</h2>
-        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-300">
-          Each seat is a bounded system with tools, policies, permissions, and measurable outcomes.
-          You define who can do what, when, and with what oversight.
-        </p>
-      </div>
-      <a href="#pricing" class="text-sm font-semibold text-[#facc15] hover:underline">See seat pricing →</a>
-    </div>
-
-    <div class="mt-10 grid gap-4 md:grid-cols-3">
-      <div class="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-6">
-        <div class="text-sm font-semibold text-white">Seat blueprints</div>
-        <p class="mt-2 text-sm text-zinc-300">Prebuilt roles (Sales, Finance, Support, Ops) with tasks, tools, KPIs, and guardrails.</p>
-        <ul class="mt-4 space-y-2 text-sm text-zinc-300">
-          <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Task catalog + runbooks</span></li>
-          <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Tool permissions + scopes</span></li>
-          <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Approval lanes by risk</span></li>
-        </ul>
-      </div>
-
-      <div class="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-6">
-        <div class="text-sm font-semibold text-white">Governance by default</div>
-        <p class="mt-2 text-sm text-zinc-300">Policies apply to prompts, tool calls, outputs, and actions—end-to-end.</p>
-        <ul class="mt-4 space-y-2 text-sm text-zinc-300">
-          <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>PII/PHI controls and redaction</span></li>
-          <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Human-in-the-loop workflows</span></li>
-          <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Immutable audit trails</span></li>
-        </ul>
-      </div>
-
-      <div class="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-6">
-        <div class="text-sm font-semibold text-white">Operate at scale</div>
-        <p class="mt-2 text-sm text-zinc-300">Measure performance, tune policies, and route work to seats across your organization.</p>
-        <ul class="mt-4 space-y-2 text-sm text-zinc-300">
-          <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Seat KPIs and outcome reporting</span></li>
-          <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Escalation + exception handling</span></li>
-          <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Multi-seat orchestration</span></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="mt-10 rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-950/60 to-black/40 p-6 md:p-8">
-      <div class="grid gap-6 md:grid-cols-12 md:items-center">
-        <div class="md:col-span-7">
-          <div class="text-sm font-semibold text-white">Seat Flow</div>
-          <p class="mt-2 text-sm text-zinc-300">A governed flow: intake → seat execution → human review → action with audit trail.</p>
-          <div class="mt-5 grid gap-3 md:grid-cols-4">
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-xs font-semibold text-zinc-200">1) Intake</div>
-              <div class="mt-1 text-xs text-zinc-400">Ticket, email, form, or API.</div>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-xs font-semibold text-zinc-200">2) AI Seat</div>
-              <div class="mt-1 text-xs text-zinc-400">Tools + policies applied.</div>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-xs font-semibold text-zinc-200">3) Review</div>
-              <div class="mt-1 text-xs text-zinc-400">Approve, edit, or reject.</div>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-xs font-semibold text-zinc-200">4) Action</div>
-              <div class="mt-1 text-xs text-zinc-400">Write back + log.</div>
-            </div>
-          </div>
-        </div>
-        <div class="md:col-span-5">
-          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-4">
-            <div class="flex items-center justify-between">
-              <div class="text-sm font-semibold text-white">Risk routing</div>
-              <span class="rounded-full border border-zinc-800 bg-black/40 px-2 py-1 text-xs text-zinc-300">Example</span>
-            </div>
-            <div class="mt-3 space-y-3 text-sm text-zinc-300">
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <div class="text-xs font-semibold text-zinc-200">Low risk</div>
-                  <div class="text-xs text-zinc-400">Auto-send draft (with logging)</div>
-                </div>
-                <span class="rounded-full bg-emerald-500/15 px-2 py-1 text-xs text-emerald-300">Auto</span>
-              </div>
-              <div class="h-px bg-zinc-800"></div>
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <div class="text-xs font-semibold text-zinc-200">Medium risk</div>
-                  <div class="text-xs text-zinc-400">Requires reviewer approval</div>
-                </div>
-                <span class="rounded-full bg-amber-500/15 px-2 py-1 text-xs text-amber-300">Approve</span>
-              </div>
-              <div class="h-px bg-zinc-800"></div>
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <div class="text-xs font-semibold text-zinc-200">High risk</div>
-                  <div class="text-xs text-zinc-400">Block + escalate to owner</div>
-                </div>
-                <span class="rounded-full bg-rose-500/15 px-2 py-1 text-xs text-rose-300">Escalate</span>
-              </div>
-            </div>
-          </div>
-          <div class="mt-4 text-xs text-zinc-400">Tune routing rules by data sensitivity, action type, and compliance requirements.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Governance -->
-  <section id="governance" class="border-t border-zinc-900 bg-zinc-950/30">
-    <div class="mx-auto max-w-7xl px-4 py-16">
-      <div class="grid gap-10 md:grid-cols-12">
-        <div class="md:col-span-5">
-          <h2 class="text-3xl font-semibold tracking-tight text-white">Governance that ships</h2>
-          <p class="mt-3 text-sm leading-relaxed text-zinc-300">
-            Move beyond “trust the model.” Scanista OS treats AI as an operator in your business—bound by permissions, policies,
-            and review lanes.
-          </p>
-
-          <div class="mt-6 space-y-3">
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-              <div class="text-sm font-semibold">Policy enforcement</div>
-              <p class="mt-2 text-sm text-zinc-300">Guardrails at prompt-time, tool-time, and action-time.</p>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-              <div class="text-sm font-semibold">Human oversight</div>
-              <p class="mt-2 text-sm text-zinc-300">Approval queues, escalation, and exception workflows.</p>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-              <div class="text-sm font-semibold">Auditability</div>
-              <p class="mt-2 text-sm text-zinc-300">Every input, output, and action is logged and attributable.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="md:col-span-7">
-          <div class="rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-950/60 to-black/40 p-6 md:p-8">
-            <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-              <div>
-                <div class="text-sm font-semibold text-white">Policy Builder (concept)</div>
-                <div class="mt-1 text-xs text-zinc-400">Toggle policies and see how the execution lane changes.</div>
-              </div>
-              <div class="text-xs text-zinc-400">Changes append to the audit log above.</div>
-            </div>
-
-            <div class="mt-6 grid gap-4 md:grid-cols-2">
-              <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <div class="text-sm font-semibold">External send</div>
-                    <div class="text-xs text-zinc-400">Emails, customer replies</div>
-                  </div>
-                  <select id="policyExternal" class="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-200">
-                    <option value="approve">Require approval</option>
-                    <option value="auto">Auto-send</option>
-                    <option value="block">Block</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <div class="text-sm font-semibold">Financial updates</div>
-                    <div class="text-xs text-zinc-400">Invoices, refunds, credits</div>
-                  </div>
-                  <select id="policyFinance" class="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-200">
-                    <option value="block">Block</option>
-                    <option value="approve">Require approval</option>
-                    <option value="auto">Auto-execute</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <div class="text-sm font-semibold">Data access</div>
-                    <div class="text-xs text-zinc-400">Customer records scope</div>
-                  </div>
-                  <select id="policyScope" class="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-200">
-                    <option value="team">Team only</option>
-                    <option value="org">Org-wide</option>
-                    <option value="restricted">Restricted fields only</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <div class="text-sm font-semibold">Retention</div>
-                    <div class="text-xs text-zinc-400">Prompt/output retention</div>
-                  </div>
-                  <select id="policyRetention" class="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-200">
-                    <option value="30">30 days</option>
-                    <option value="90">90 days</option>
-                    <option value="365">365 days</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-6 rounded-2xl border border-zinc-800 bg-black/40 p-5">
-              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <div class="text-sm font-semibold">Execution lane (preview)</div>
-                  <div class="mt-1 text-xs text-zinc-400">This preview updates based on your selected policies.</div>
-                </div>
-                <button id="copyPolicy" class="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-200 hover:border-zinc-700">Copy JSON</button>
-              </div>
-              <pre id="policyPreview" class="mt-4 overflow-auto rounded-xl bg-zinc-950 p-4 text-xs text-zinc-200"><code></code></pre>
-              <div id="copyToast" class="mt-3 hidden text-xs text-emerald-300">Copied.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Seats -->
-  <section id="seats" class="mx-auto max-w-7xl px-4 py-16">
-    <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-      <div>
-        <h2 class="text-3xl font-semibold tracking-tight text-white">Seat Explorer</h2>
-        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-300">Pick a seat to see tasks, governance controls, and measurable outcomes.</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="text-xs text-zinc-400">Keyboard:</span>
-        <span class="rounded-full border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-300">Tab</span>
-        <span class="rounded-full border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-300">Enter</span>
-      </div>
-    </div>
-
-    <div class="mt-8 grid gap-6 lg:grid-cols-12">
-      <div class="lg:col-span-7">
-        <div id="seatGrid" class="grid gap-4 sm:grid-cols-2"></div>
-      </div>
-
-      <aside class="lg:col-span-5">
-        <div class="rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-950/60 to-black/40 p-6">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <div id="seatTitle" class="text-lg font-semibold text-white">Select a seat</div>
-              <div id="seatTagline" class="mt-1 text-sm text-zinc-400">Choose from the left to view details.</div>
-            </div>
-            <span id="seatTier" class="hidden rounded-full border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-300">Tier</span>
-          </div>
-
-          <div class="mt-5 grid gap-4">
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-xs font-semibold text-zinc-200">Typical tasks</div>
-              <ul id="seatTasks" class="mt-3 space-y-2 text-sm text-zinc-300"></ul>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-xs font-semibold text-zinc-200">Governance controls</div>
-              <ul id="seatGovernance" class="mt-3 space-y-2 text-sm text-zinc-300"></ul>
-            </div>
-            <div class="rounded-2xl border border-zinc-800 bg-black/40 p-4">
-              <div class="text-xs font-semibold text-zinc-200">KPIs</div>
-              <div id="seatKpis" class="mt-3 flex flex-wrap gap-2"></div>
-            </div>
-            <button id="openDemoSeats" class="rounded-xl bg-[#facc15] px-5 py-3 text-sm font-semibold text-black hover:brightness-95">Request demo for this seat</button>
-          </div>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <!-- Pricing -->
-  <section id="pricing" class="border-t border-zinc-900 bg-zinc-950/30">
-    <div class="mx-auto max-w-7xl px-4 py-16">
-      <div class="grid gap-10 md:grid-cols-12">
-        <div class="md:col-span-5">
-          <h2 class="text-3xl font-semibold tracking-tight text-white">Seat-based pricing</h2>
-          <p class="mt-3 text-sm leading-relaxed text-zinc-300">
-            Price by seat, not by tokens. Keep costs predictable while scaling capacity across departments.
-          </p>
-          <div class="mt-6 rounded-2xl border border-zinc-800 bg-black/40 p-5">
-            <div class="text-sm font-semibold">Estimator</div>
-            <div class="mt-4 space-y-4">
-              <div>
-                <div class="flex items-center justify-between text-xs text-zinc-400">
-                  <span>Number of seats</span>
-                  <span id="seatsCountLabel" class="text-zinc-200">10</span>
-                </div>
-                <input id="seatsCount" type="range" min="1" max="250" value="10" class="mt-2 w-full" />
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
-                <button data-plan="standard" class="planBtn rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-zinc-700" aria-pressed="true">Standard</button>
-                <button data-plan="enterprise" class="planBtn rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-zinc-700" aria-pressed="false">Enterprise</button>
-              </div>
-
-              <label class="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-xs text-zinc-200">
-                <span>Annual billing (save 15%)</span>
-                <input id="annual" type="checkbox" class="h-4 w-4 rounded border-zinc-700 bg-zinc-950" />
-              </label>
-
-              <div class="rounded-xl border border-zinc-800 bg-black/40 p-4">
-                <div class="flex items-end justify-between">
-                  <div>
-                    <div class="text-xs text-zinc-400">Estimated total</div>
-                    <div id="priceTotal" class="mt-1 text-2xl font-semibold text-white">$0</div>
-                  </div>
-                  <div class="text-right">
-                    <div id="pricePerSeat" class="text-xs text-zinc-300">—</div>
-                    <div id="priceNote" class="mt-1 text-[11px] text-zinc-500">Excludes integrations/implementation</div>
-                  </div>
-                </div>
-              </div>
-
-              <button id="openDemoPricing" class="rounded-xl bg-[#facc15] px-4 py-2 text-xs font-semibold text-black hover:brightness-95">Talk to sales</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="md:col-span-7">
-          <div class="grid gap-4 md:grid-cols-2">
-            <div class="rounded-3xl border border-zinc-800 bg-gradient-to-br from-black/40 to-zinc-950/40 p-6">
-              <div class="flex items-start justify-between">
-                <div>
-                  <div class="text-sm font-semibold text-white">Standard</div>
-                  <div class="mt-1 text-xs text-zinc-400">For teams rolling out governed seats</div>
-                </div>
-                <span class="rounded-full bg-emerald-500/15 px-2 py-1 text-xs text-emerald-300">Most common</span>
-              </div>
-              <ul class="mt-5 space-y-2 text-sm text-zinc-300">
-                <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Seat blueprints + task catalog</span></li>
-                <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>RBAC + approval queues</span></li>
-                <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Audit trail + reporting</span></li>
-                <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Connectors (email, CRM, ticketing)</span></li>
-              </ul>
-            </div>
-            <div class="rounded-3xl border border-zinc-800 bg-gradient-to-br from-black/40 to-zinc-950/40 p-6">
-              <div class="flex items-start justify-between">
-                <div>
-                  <div class="text-sm font-semibold text-white">Enterprise</div>
-                  <div class="mt-1 text-xs text-zinc-400">For regulated + complex environments</div>
-                </div>
-                <span class="rounded-full bg-[#facc15]/15 px-2 py-1 text-xs text-[#facc15]">Advanced</span>
-              </div>
-              <ul class="mt-5 space-y-2 text-sm text-zinc-300">
-                <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Custom policies and routing rules</span></li>
-                <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>SCIM/SAML, org-wide governance</span></li>
-                <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Data residency + retention controls</span></li>
-                <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>Dedicated support + implementation</span></li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="mt-4 rounded-3xl border border-zinc-800 bg-black/40 p-6">
-            <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-              <div>
-                <div class="text-sm font-semibold text-white">What’s a “seat”?</div>
-                <div class="mt-1 text-sm text-zinc-300">A governed AI system for a role: tools + policies + oversight + outcomes.</div>
-              </div>
-              <a href="#seats" class="text-sm font-semibold text-[#facc15] hover:underline">See examples →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Security -->
-  <section id="security" class="mx-auto max-w-7xl px-4 py-16">
-    <div class="grid gap-8 md:grid-cols-12 md:items-start">
-      <div class="md:col-span-5">
-        <h2 class="text-3xl font-semibold tracking-tight text-white">Security & compliance</h2>
-        <p class="mt-3 text-sm leading-relaxed text-zinc-300">
-          Governed seats require enterprise-grade controls. Below are example security capabilities typically expected in regulated environments.
-        </p>
-      </div>
-      <div class="md:col-span-7">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-            <div class="text-sm font-semibold">RBAC + least privilege</div>
-            <p class="mt-2 text-sm text-zinc-300">Seat permissions, tool scopes, and reviewer roles.</p>
-          </div>
-          <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-            <div class="text-sm font-semibold">Audit trails</div>
-            <p class="mt-2 text-sm text-zinc-300">Immutable logs for prompts, outputs, approvals, and actions.</p>
-          </div>
-          <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-            <div class="text-sm font-semibold">Data controls</div>
-            <p class="mt-2 text-sm text-zinc-300">Retention windows, redaction, and configurable access scope.</p>
-          </div>
-          <div class="rounded-2xl border border-zinc-800 bg-black/40 p-5">
-            <div class="text-sm font-semibold">SSO + provisioning</div>
-            <p class="mt-2 text-sm text-zinc-300">SAML/SCIM for centralized identity management.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-10 rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-950/60 to-black/40 p-6 md:p-8">
-      <div class="grid gap-6 md:grid-cols-12 md:items-center">
-        <div class="md:col-span-8">
-          <div class="text-sm font-semibold text-white">Build for accountability</div>
-          <p class="mt-2 text-sm text-zinc-300">Ship AI with the same operational rigor you apply to human teams—process, access, approvals, and reviews.</p>
-        </div>
-        <div class="md:col-span-4 md:text-right">
-          <button id="openDemoSecurity" class="w-full rounded-xl bg-[#facc15] px-5 py-3 text-sm font-semibold text-black hover:brightness-95 md:w-auto">Get a security brief</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section id="faq" class="border-t border-zinc-900 bg-zinc-950/30">
-    <div class="mx-auto max-w-7xl px-4 py-16">
-      <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h2 class="text-3xl font-semibold tracking-tight text-white">FAQ</h2>
-          <p class="mt-2 text-sm text-zinc-300">Common questions about seat-based, governed AI systems.</p>
-        </div>
-        <a href="#top" class="text-sm font-semibold text-[#facc15] hover:underline">Back to top ↑</a>
-      </div>
-
-      <div class="mt-8 grid gap-4">
-        <details class="faq rounded-2xl border border-zinc-800 bg-black/40 p-5">
-          <summary class="cursor-pointer list-none text-sm font-semibold text:white">What makes Scanista OS different from a chat assistant?</summary>
-          <p class="mt-3 text-sm text-zinc-300">Seats are bounded systems: they have tools, permissions, policies, and KPIs. Outputs can be reviewed, approved, and written back with a traceable audit trail.</p>
-        </details>
-        <details class="faq rounded-2xl border border-zinc-800 bg-black/40 p-5">
-          <summary class="cursor-pointer list-none text-sm font-semibold text-white">How do you prevent risky actions?</summary>
-          <p class="mt-3 text-sm text-zinc-300">Policies route work by risk. Certain actions can be blocked or require approvals (e.g., external sends, financial updates), and sensitive data can be redacted.</p>
-        </details>
-        <details class="faq rounded-2xl border border-zinc-800 bg-black/40 p-5">
-          <summary class="cursor-pointer list-none text-sm font-semibold text-white">Can seats work with our existing tools?</summary>
-          <p class="mt-3 text-sm text-zinc-300">Yes—seats are designed to integrate with business systems like CRM, ticketing, and email through scoped connectors.</p>
-        </details>
-        <details class="faq rounded-2xl border border-zinc-800 bg-black/40 p-5">
-          <summary class="cursor-pointer list-none text-sm font-semibold text-white">Do we need human oversight for every task?</summary>
-          <p class="mt-3 text-sm text-zinc-300">No. Governance is configurable. Low-risk work can run autonomously while higher-risk tasks require review or escalation.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="border-t border-zinc-900 bg-black">
-    <div class="mx-auto max-w-7xl px-4 py-10">
-      <div class="grid gap-8 md:grid-cols-12">
-        <div class="md:col-span-5">
-          <div class="flex items-center gap-2">
-            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950">
-              <span class="h-2.5 w-2.5 rounded-full bg-[#facc15]"></span>
-            </span>
-            <div>
-              <div class="text-sm font-semibold text-white">Scanista OS</div>
-              <div class="text-xs text-zinc-400">Governed AI Workforce</div>
-            </div>
-          </div>
-          <p class="mt-3 text-sm text-zinc-300">Deploy seat-based AI systems with policy enforcement, human oversight, and auditability.</p>
-          <div class="mt-4 flex flex-wrap gap-2 text-xs text-zinc-400">
-            <span class="pill rounded-full px-2 py-1">Seat catalog</span>
-            <span class="pill rounded-full px-2 py-1">Approvals</span>
-            <span class="pill rounded-full px-2 py-1">Audit logs</span>
-            <span class="pill rounded-full px-2 py-1">RBAC</span>
-          </div>
-        </div>
-        <div class="md:col-span-7">
-          <div class="grid gap-6 sm:grid-cols-3">
-            <div>
-              <div class="text-sm font-semibold text-white">Product</div>
-              <ul class="mt-3 space-y-2 text-sm text-zinc-300">
-                <li><a class="hover:text-white" href="#product">Overview</a></li>
-                <li><a class="hover:text-white" href="#seats">Seats</a></li>
-                <li><a class="hover:text-white" href="#governance">Governance</a></li>
-              </ul>
-            </div>
-            <div>
-              <div class="text-sm font-semibold text-white">Company</div>
-              <ul class="mt-3 space-y-2 text-sm text-zinc-300">
-                <li><a class="hover:text:white" href="#pricing">Pricing</a></li>
-                <li><a class="hover:text:white" href="#security">Security</a></li>
-                <li><a class="hover:text:white" href="#faq">FAQ</a></li>
-              </ul>
-            </div>
-            <div>
-              <div class="text-sm font-semibold text-white">Contact</div>
-              <form id="contactForm" class="mt-3 space-y-2">
-                <input id="contactEmail" type="email" required placeholder="Work email" class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600" />
-                <input id="contactCompany" type="text" placeholder="Company" class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600" />
-                <button class="w-full rounded-xl bg-[#facc15] px-4 py-2 text-sm font-semibold text-black hover:brightness-95">Send</button>
-                <div id="contactMsg" class="hidden text-xs text-emerald-300">Thanks—your request has been recorded (demo only).</div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="mt-10 flex flex-col gap-2 border-t border-zinc-900 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-        <div>© <span id="year"></span> Scanista OS. All rights reserved.</div>
-        <div>Demo page • No data leaves your browser</div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Demo Modal -->
-  <div id="demoModal" class="modal-backdrop fixed inset-0 z-50" aria-hidden="true">
-    <div class="absolute inset-0 bg-black/70 backdrop-blur"></div>
-    <div class="relative mx-auto flex min-h-full max-w-2xl items-center px-4 py-8">
-      <div class="w-full rounded-3xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <div class="text-lg font-semibold text-white">Request a demo</div>
-            <div id="demoSubtitle" class="mt-1 text-sm text-zinc-400">Tell us what you want to automate and govern.</div>
-          </div>
-          <button id="closeDemo" class="rounded-xl border border-zinc-800 bg-black/40 p-2 text-zinc-200 hover:border-zinc-700" aria-label="Close demo modal">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-5 w-5">
-              <path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6l-12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <form id="demoForm" class="mt-6 grid gap-3">
-          <div class="grid gap-3 md:grid-cols-2">
-            <input id="demoName" type="text" required placeholder="Full name" class="rounded-xl border border-zinc-800 bg-black/40 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600" />
-            <input id="demoEmail" type="email" required placeholder="Work email" class="rounded-xl border border-zinc-800 bg-black/40 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600" />
-          </div>
-          <input id="demoCompany" type="text" placeholder="Company" class="rounded-xl border border-zinc-800 bg-black/40 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600" />
-          <textarea id="demoNotes" rows="4" placeholder="What seat(s) are you interested in? What tools do you need to connect?" class="rounded-xl border border-zinc-800 bg-black/40 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600"></textarea>
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <label class="flex items-center gap-2 text-xs text-zinc-300">
-              <input id="demoAgree" type="checkbox" required class="h-4 w-4 rounded border-zinc-700 bg-black/40" />
-              <span>I understand this is a demo form.</span>
-            </label>
-            <button class="rounded-xl bg-[#facc15] px-5 py-2 text-sm font-semibold text-black hover:brightness-95">Submit</button>
-          </div>
-          <div id="demoMsg" class="hidden text-sm text-emerald-300">Submitted (demo). We logged this request locally.</div>
-          <div class="text-xs text-zinc-500">Press Esc to close.</div>
-        </form>
-      </div>
-    </div>
+<!-- HEADER -->
+<header class="sticky top-0 z-40 border-b border-zinc-800 bg-black/80 backdrop-blur">
+  <div class="mx-auto max-w-7xl px-4 py-4 flex justify-between items-center">
+    <div class="text-sm font-semibold">Scanista OS</div>
+    <nav class="hidden md:flex gap-6 text-sm text-zinc-300">
+      <a href="#product" class="hover:text-white">Product</a>
+      <a href="#governance" class="hover:text-white">Governance</a>
+      <a href="#security" class="hover:text-white">Security</a>
+      <a href="#compliance" class="hover:text-white">Compliance</a>
+      <a href="#faq" class="hover:text-white">FAQ</a>
+    </nav>
   </div>
+</header>
 
-  <script>
-    // ---------- Utilities ----------
-    const $ = (sel, el=document) => el.querySelector(sel);
-    const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
-    const fmtUSD = (n) => n.toLocaleString(undefined, { style:'currency', currency:'USD', maximumFractionDigits:0 });
-    const nowStamp = () => {
-      const d = new Date();
-      return d.toLocaleString([], { year:'numeric', month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit' });
-    };
+<!-- HERO -->
+<main class="mx-auto max-w-7xl px-4 py-20">
+  <h1 class="text-4xl md:text-6xl font-semibold tracking-tight">
+    A governed AI workforce —<br />
+    <span class="text-[#facc15]">decision-support only.</span>
+  </h1>
 
-    // ---------- Mobile menu ----------
-    const mobileBtn = $('#mobileMenuBtn');
-    const mobileMenu = $('#mobileMenu');
-    mobileBtn?.addEventListener('click', () => {
-      const open = mobileMenu.classList.toggle('hidden') === false;
-      mobileBtn.setAttribute('aria-expanded', String(open));
-    });
-    $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => {
-      mobileMenu.classList.add('hidden');
-      mobileBtn.setAttribute('aria-expanded', 'false');
-    }));
+  <p class="mt-6 max-w-3xl text-lg text-zinc-300">
+    Scanista OS enables organizations to deploy policy-bound AI systems with mandatory
+    human oversight, auditability, and role-based control — designed for education,
+    healthcare, nonprofit, and public-sector environments.
+  </p>
 
-    // ---------- Audit log + Hero console simulation ----------
-    const auditLogEl = $('#auditLog');
-    const clearLogBtn = $('#clearLog');
-    const taskBtn = $('#runTask');
-    const taskResult = $('#taskResult');
+  <!-- COMPLIANCE SIGNAL BLOCK -->
+  <div class="mt-8 rounded-2xl border border-zinc-800 bg-zinc-950/60 p-6">
+    <p class="font-semibold text-white">
+      Explicit compliance posture
+    </p>
 
-    function appendLog(type, message){
-      const item = document.createElement('div');
-      item.className = 'rounded-xl border border-zinc-800 bg-black/40 p-3';
-      item.innerHTML = `
-        <div class="flex items-center justify-between gap-3">
-          <div class="text-xs font-semibold text-white">${type}</div>
-          <div class="text-[11px] text-zinc-500">${nowStamp()}</div>
-        </div>
-        <div class="mt-1 text-xs text-zinc-300">${message}</div>
-      `;
-      auditLogEl.prepend(item);
-    }
+    <p class="mt-3 text-sm text-zinc-300 leading-relaxed">
+      Scanista OS is a <strong>decision-support only</strong> platform.
+      It does not perform autonomous student decisions, grading, discipline,
+      medical diagnosis, treatment, or clinical decision-making.
+      All actions require human review and authorization.
+    </p>
 
-    function ensureLogSeed(){
-      if (auditLogEl.children.length === 0){
-        appendLog('System', 'Initialized governance simulation.');
-        appendLog('Policy', 'Human approval required: ON');
-        appendLog('Policy', 'PII redaction: ON');
-      }
-    }
+    <p class="mt-3 text-sm text-zinc-300">
+      When configured and governed appropriately, Scanista OS supports workflows aligned with
+      <strong>FERPA</strong>, <strong>HIPAA</strong>, and <strong>COPPA</strong>.
+    </p>
+  </div>
+</main>
 
-    clearLogBtn?.addEventListener('click', () => {
-      auditLogEl.innerHTML = '';
-      appendLog('System', 'Audit log cleared.');
-    });
+<!-- PRODUCT -->
+<section id="product" class="border-t border-zinc-900 bg-zinc-950/40">
+  <div class="mx-auto max-w-7xl px-4 py-16">
+    <h2 class="text-3xl font-semibold">Product Overview</h2>
+    <p class="mt-4 max-w-3xl text-sm text-zinc-300">
+      Scanista OS structures AI as accountable “seats” — each with defined permissions,
+      policies, approval paths, and audit trails.
+    </p>
+  </div>
+</section>
 
-    const toggleApproval = $('#toggleApproval');
-    const togglePII = $('#togglePII');
+<!-- GOVERNANCE -->
+<section id="governance" class="border-t border-zinc-900 bg-black">
+  <div class="mx-auto max-w-7xl px-4 py-16">
+    <h2 class="text-3xl font-semibold">Governance by Design</h2>
+    <ul class="mt-6 space-y-3 text-sm text-zinc-300">
+      <li>• Human-in-the-loop approvals</li>
+      <li>• Role-based access control (RBAC)</li>
+      <li>• Immutable audit logs</li>
+      <li>• Data retention and scope controls</li>
+    </ul>
+  </div>
+</section>
 
-    toggleApproval?.addEventListener('change', () => {
-      appendLog('Policy', `Human approval required: <span class="text-white font-semibold">${toggleApproval.checked ? 'ON' : 'OFF'}</span>`);
-    });
+<!-- SECURITY -->
+<section id="security" class="border-t border-zinc-900 bg-zinc-950/40">
+  <div class="mx-auto max-w-7xl px-4 py-16">
+    <h2 class="text-3xl font-semibold">Security</h2>
+    <ul class="mt-6 space-y-3 text-sm text-zinc-300">
+      <li>• Principle of least privilege</li>
+      <li>• Human approval gates for sensitive actions</li>
+      <li>• Auditability across prompts, outputs, and actions</li>
+      <li>• Configurable data retention and redaction</li>
+    </ul>
+  </div>
+</section>
 
-    togglePII?.addEventListener('change', () => {
-      appendLog('Policy', `PII redaction: <span class="text-white font-semibold">${togglePII.checked ? 'ON' : 'OFF'}</span>`);
-    });
+<!-- COMPLIANCE -->
+<section id="compliance" class="border-t border-zinc-900 bg-black">
+  <div class="mx-auto max-w-7xl px-4 py-16">
+    <h2 class="text-3xl font-semibold">Education & Healthcare Compliance</h2>
 
-    taskBtn?.addEventListener('click', async () => {
-      ensureLogSeed();
-      taskResult.classList.remove('hidden');
-      taskResult.innerHTML = '<div class="text-zinc-400">Seat executing…</div>';
+    <div class="mt-8 grid md:grid-cols-2 gap-6">
+      <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-5">
+        <h3 class="font-semibold">Education (K–12 & Public Sector)</h3>
+        <ul class="mt-3 space-y-2 text-sm text-zinc-300">
+          <li>• FERPA-aligned access controls</li>
+          <li>• No autonomous grading or placement</li>
+          <li>• Human review for student-facing outputs</li>
+          <li>• Administrative transparency and audit logs</li>
+        </ul>
+      </div>
 
-      appendLog('Task', 'Requested: Draft a QBR summary for Acme Corp.');
+      <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-5">
+        <h3 class="font-semibold">Healthcare & Medical Operations</h3>
+        <ul class="mt-3 space-y-2 text-sm text-zinc-300">
+          <li>• HIPAA-aligned workflow support</li>
+          <li>• No diagnosis or treatment</li>
+          <li>• Human approval required</li>
+          <li>• Data access and retention controls</li>
+        </ul>
+      </div>
+    </div>
 
-      // Simulate a short run.
-      const approval = toggleApproval.checked;
-      const pii = togglePII.checked;
+    <p class="mt-6 text-xs text-zinc-400">
+      Scanista OS is not a medical device and does not replace licensed professionals.
+      Compliance responsibility remains with the deploying organization.
+    </p>
+  </div>
+</section>
 
-      await new Promise(r => setTimeout(r, 500));
-      appendLog('Seat', `Compiled source notes from CRM (read-only). Scope: <span class="text-white">limited</span>.`);
-      await new Promise(r => setTimeout(r, 450));
-      appendLog('Seat', `Generated draft summary. Redaction: <span class="text-white">${pii ? 'enabled' : 'disabled'}</span>.`);
+<!-- FAQ -->
+<section id="faq" class="border-t border-zinc-900 bg-zinc-950/40">
+  <div class="mx-auto max-w-7xl px-4 py-16">
+    <h2 class="text-3xl font-semibold">FAQ</h2>
 
-      const draft = {
-        account: 'Acme Corp',
-        period: 'Q3',
-        highlights: [
-          'Renewal probability improved after onboarding remediation',
-          'Pipeline includes expansion opportunities in 2 departments',
-          'Support tickets down 18% MoM after workflow update'
-        ],
-        risks: [
-          'Stakeholder change in procurement',
-          'Integration timeline may slip by 2–3 weeks'
-        ],
-        nextSteps: [
-          'Schedule exec alignment call',
-          'Finalize success plan + metrics',
-          'Confirm integration owners and dates'
-        ]
-      };
+    <p class="mt-4 text-sm text-zinc-300">
+      <strong>Is Scanista OS autonomous?</strong><br />
+      No. It is decision-support only and requires human oversight.
+    </p>
+  </div>
+</section>
 
-      if (approval){
-        await new Promise(r => setTimeout(r, 450));
-        appendLog('Review', 'Draft queued for approval (medium risk: external-facing update).');
-        taskResult.innerHTML = `
-          <div class="text-xs text-zinc-300">Status: <span class="font-semibold text-amber-300">Awaiting approval</span></div>
-          <div class="mt-2 rounded-lg border border-zinc-800 bg-zinc-950 p-3">
-            <div class="text-[11px] text-zinc-400">Draft preview</div>
-            <pre class="mt-2 whitespace-pre-wrap text-xs text-zinc-200">${JSON.stringify(draft, null, 2)}</pre>
-          </div>
-          <div class="mt-3 flex flex-wrap gap-2">
-            <button id="approveDraft" class="rounded-xl bg-[#facc15] px-3 py-2 text-xs font-semibold text-black hover:brightness-95">Approve</button>
-            <button id="rejectDraft" class="rounded-xl border border-zinc-800 bg-black/40 px-3 py-2 text-xs font-semibold text-zinc-100 hover:border-zinc-700">Reject</button>
-          </div>
-        `;
+<!-- FOOTER -->
+<footer class="border-t border-zinc-900 bg-black">
+  <div class="mx-auto max-w-7xl px-4 py-8 text-xs text-zinc-500 flex justify-between">
+    <span>© Scanista OS</span>
+    <span>Decision-support only • Human oversight required • Not a medical device</span>
+  </div>
+</footer>
 
-        $('#approveDraft')?.addEventListener('click', async () => {
-          appendLog('Review', 'Approved by: Operations Manager.');
-          await new Promise(r => setTimeout(r, 350));
-          appendLog('Action', 'Pushed summary to CRM note + notified account owner.');
-          taskResult.innerHTML = `<div class="text-xs text-zinc-300">Status: <span class="font-semibold text-emerald-300">Completed</span></div>`;
-        }, { once:true });
-
-        $('#rejectDraft')?.addEventListener('click', () => {
-          appendLog('Review', 'Rejected: Requires changes before external share.');
-          taskResult.innerHTML = `<div class="text-xs text-zinc-300">Status: <span class="font-semibold text-rose-300">Rejected</span></div>`;
-        }, { once:true });
-      } else {
-        appendLog('Action', 'Auto-executed: posted QBR summary draft to CRM and notified owner.');
-        taskResult.innerHTML = `<div class="text-xs text-zinc-300">Status: <span class="font-semibold text-emerald-300">Completed (auto)</span></div>`;
-      }
-    });
-
-    ensureLogSeed();
-
-    // ---------- Policy Builder ----------
-    const policyExternal = $('#policyExternal');
-    const policyFinance = $('#policyFinance');
-    const policyScope = $('#policyScope');
-    const policyRetention = $('#policyRetention');
-    const policyPreview = $('#policyPreview code');
-    const copyPolicyBtn = $('#copyPolicy');
-    const copyToast = $('#copyToast');
-
-    function buildPolicy(){
-      return {
-        policies: {
-          external_send: policyExternal.value,
-          financial_updates: policyFinance.value,
-          data_scope: policyScope.value,
-          retention_days: Number(policyRetention.value)
-        },
-        lanes: {
-          low_risk: { behavior: 'auto', log: true },
-          medium_risk: { behavior: (policyExternal.value === 'auto' ? 'auto' : 'approve'), queue: 'review', log: true },
-          high_risk: { behavior: (policyFinance.value === 'auto' ? 'approve' : policyFinance.value), escalate_to: 'owner', log: true }
-        }
-      };
-    }
-
-    function renderPolicy(reason){
-      const p = buildPolicy();
-      policyPreview.textContent = JSON.stringify(p, null, 2);
-      if (reason) appendLog('Policy', reason);
-    }
-
-    [policyExternal, policyFinance, policyScope, policyRetention].forEach(el => {
-      el?.addEventListener('change', () => {
-        const labels = {
-          policyExternal: 'External send',
-          policyFinance: 'Financial updates',
-          policyScope: 'Data access',
-          policyRetention: 'Retention'
-        };
-        const name = labels[el.id] || 'Policy';
-        const value = el.value;
-        renderPolicy(`${name} set to <span class="text-white font-semibold">${value}</span>.`);
-      });
-    });
-
-    copyPolicyBtn?.addEventListener('click', async () => {
-      try{
-        await navigator.clipboard.writeText(policyPreview.textContent);
-        copyToast.classList.remove('hidden');
-        setTimeout(() => copyToast.classList.add('hidden'), 1200);
-      }catch(e){
-        appendLog('System', 'Clipboard permission blocked; copy manually.');
-      }
-    });
-
-    renderPolicy();
-
-    // ---------- Seat Explorer ----------
-    const seats = [
-      {
-        id:'sales-ops',
-        name:'Sales Ops Seat',
-        tagline:'Pipeline hygiene, account research, and governed CRM updates.',
-        tier:'Standard',
-        tasks:[
-          'Generate account briefs and meeting prep packs',
-          'Summarize calls into CRM fields (draft + approval)',
-          'Detect stale opportunities and propose next steps',
-          'Build weekly pipeline reports'
-        ],
-        governance:[
-          'Read CRM by scope; write actions gated by approvals',
-          'External sends require review lane',
-          'PII redaction in prompts and logs'
-        ],
-        kpis:['Time-to-update','Data completeness','Rep adoption','Forecast accuracy']
-      },
-      {
-        id:'support',
-        name:'Support Seat',
-        tagline:'Triage tickets, draft responses, and escalate with evidence.',
-        tier:'Standard',
-        tasks:[
-          'Categorize and prioritize inbound tickets',
-          'Draft replies with knowledge base citations',
-          'Create internal bug reports with reproduction steps',
-          'Auto-summarize threads for handoffs'
-        ],
-        governance:[
-          'Customer-facing messages routed to approval by policy',
-          'Redact sensitive customer data',
-          'Maintain audit trail of citations and actions'
-        ],
-        kpis:['First response time','Deflection rate','CSAT lift','Escalation quality']
-      },
-      {
-        id:'finance',
-        name:'Finance Seat',
-        tagline:'Reconcile, flag anomalies, and prepare approvals—without auto-moving money.',
-        tier:'Enterprise',
-        tasks:[
-          'Extract invoices and match to POs',
-          'Prepare variance explanations and memos',
-          'Draft vendor communications (reviewed)',
-          'Flag unusual spend patterns for review'
-        ],
-        governance:[
-          'Blocks direct financial execution unless explicitly approved',
-          'Retention and access controls for sensitive data',
-          'Separation of duties via RBAC'
-        ],
-        kpis:['Close cycle time','Exception rate','Review throughput','Policy compliance']
-      },
-      {
-        id:'compliance',
-        name:'Compliance Seat',
-        tagline:'Policy checks, evidence gathering, and audit prep with traceability.',
-        tier:'Enterprise',
-        tasks:[
-          'Map controls to evidence requests',
-          'Summarize policies and changes',
-          'Draft audit responses with citations',
-          'Monitor exceptions and escalate'
-        ],
-        governance:[
-          'Strict data scope and retention windows',
-          'All outputs cite sources; no uncited claims',
-          'Mandatory review lane for external submissions'
-        ],
-        kpis:['Evidence completeness','Time-to-respond','Exception resolution','Audit readiness']
-      },
-      {
-        id:'ops',
-        name:'Operations Seat',
-        tagline:'Runbooks, handoffs, and process optimization with approvals.',
-        tier:'Standard',
-        tasks:[
-          'Generate SOP updates from incident learnings',
-          'Draft postmortems and action items',
-          'Route work across seats based on risk',
-          'Maintain an up-to-date process map'
-        ],
-        governance:[
-          'Approval gates on runbook changes',
-          'Role-based escalation and ownership',
-          'Audited change logs'
-        ],
-        kpis:['Cycle time','Escalation rate','SLA adherence','Change quality']
-      }
-    ];
-
-    const seatGrid = $('#seatGrid');
-    const seatTitle = $('#seatTitle');
-    const seatTagline = $('#seatTagline');
-    const seatTier = $('#seatTier');
-    const seatTasks = $('#seatTasks');
-    const seatGovernance = $('#seatGovernance');
-    const seatKpis = $('#seatKpis');
-    let selectedSeatId = seats[0].id;
-
-    function liDot(text){
-      const li = document.createElement('li');
-      li.className = 'flex gap-2';
-      li.innerHTML = `<span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#facc15]"></span><span>${text}</span>`;
-      return li;
-    }
-
-    function renderSeatDetails(id){
-      const s = seats.find(x => x.id === id);
-      if (!s) return;
-      selectedSeatId = id;
-
-      seatTitle.textContent = s.name;
-      seatTagline.textContent = s.tagline;
-      seatTier.classList.remove('hidden');
-      seatTier.textContent = s.tier;
-
-      seatTasks.innerHTML = '';
-      s.tasks.forEach(t => seatTasks.appendChild(liDot(t)));
-
-      seatGovernance.innerHTML = '';
-      s.governance.forEach(g => seatGovernance.appendChild(liDot(g)));
-
-      seatKpis.innerHTML = '';
-      s.kpis.forEach(k => {
-        const chip = document.createElement('span');
-        chip.className = 'rounded-full border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-200';
-        chip.textContent = k;
-        seatKpis.appendChild(chip);
-      });
-
-      // Update selection styles
-      $$('#seatGrid .seat-card').forEach(btn => {
-        btn.setAttribute('aria-selected', String(btn.dataset.seatId === id));
-      });
-    }
-
-    function renderSeatCards(){
-      seatGrid.innerHTML = '';
-      seats.forEach(s => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'seat-card';
-        btn.dataset.seatId = s.id;
-        btn.setAttribute('aria-selected', String(s.id === selectedSeatId));
-        btn.innerHTML = `
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <div class="text-sm font-semibold text-white">${s.name}</div>
-              <div class="mt-1 text-xs text-zinc-400">${s.tagline}</div>
-            </div>
-            <span class="rounded-full border border-zinc-800 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-300">${s.tier}</span>
-          </div>
-          <div class="mt-4 flex flex-wrap gap-2">
-            ${(s.kpis.slice(0,3)).map(k => `<span class="pill rounded-full px-2 py-1 text-[11px] text-zinc-200">${k}</span>`).join('')}
-          </div>
-        `;
-        btn.addEventListener('click', () => {
-          renderSeatDetails(s.id);
-          appendLog('Seat', `Selected seat: <span class="text-white font-semibold">${s.name}</span>.`);
-        });
-        seatGrid.appendChild(btn);
-      });
-    }
-
-    renderSeatCards();
-    renderSeatDetails(selectedSeatId);
-
-    // ---------- Pricing estimator ----------
-    const seatsCount = $('#seatsCount');
-    const seatsCountLabel = $('#seatsCountLabel');
-    const annual = $('#annual');
-    const priceTotal = $('#priceTotal');
-    const pricePerSeat = $('#pricePerSeat');
-
-    const planRates = {
-      standard: 420, // monthly per seat
-      enterprise: 780
-    };
-    let plan = 'standard';
-
-    function updatePlanButtons(){
-      $$('.planBtn').forEach(b => {
-        const active = b.dataset.plan === plan;
-        b.setAttribute('aria-pressed', String(active));
-        b.classList.toggle('border-[#facc15]', active);
-        b.classList.toggle('bg-[#facc15]/10', active);
-      });
-    }
-
-    function updatePricing(){
-      const count = Number(seatsCount.value);
-      seatsCountLabel.textContent = String(count);
-
-      const per = planRates[plan];
-      const base = count * per;
-
-      const total = annual.checked ? base * 12 * 0.85 : base;
-      priceTotal.textContent = fmtUSD(total) + (annual.checked ? ' / year' : ' / month');
-      pricePerSeat.textContent = `${fmtUSD(per)} per seat / month`;
-    }
-
-    $$('.planBtn').forEach(btn => btn.addEventListener('click', () => {
-      plan = btn.dataset.plan;
-      updatePlanButtons();
-      updatePricing();
-      appendLog('Pricing', `Plan selected: <span class="text-white font-semibold">${plan}</span>.`);
-    }));
-
-    seatsCount?.addEventListener('input', updatePricing);
-    annual?.addEventListener('change', () => {
-      updatePricing();
-      appendLog('Pricing', `Billing: <span class="text-white font-semibold">${annual.checked ? 'annual' : 'monthly'}</span>.`);
-    });
-
-    updatePlanButtons();
-    updatePricing();
-
-    // ---------- Modal ----------
-    const demoModal = $('#demoModal');
-    const demoSubtitle = $('#demoSubtitle');
-    const closeDemo = $('#closeDemo');
-    const demoForm = $('#demoForm');
-    const demoMsg = $('#demoMsg');
-
-    function openDemo(context){
-      demoModal.setAttribute('aria-hidden', 'false');
-      demoModal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      demoSubtitle.textContent = context || 'Tell us what you want to automate and govern.';
-      demoMsg.classList.add('hidden');
-      // Prefill notes with selected seat when relevant
-      const notes = $('#demoNotes');
-      if (context?.includes('Seat:')){
-        notes.value = `Interested in: ${context.replace('Seat: ', '')}\n\nTools to connect: \nGovernance needs: `;
-      }
-      setTimeout(() => $('#demoName')?.focus(), 30);
-    }
-
-    function closeDemoModal(){
-      demoModal.setAttribute('aria-hidden', 'true');
-      demoModal.classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-
-    [$('#openDemoHero'), $('#openDemoTop'), $('#openDemoMobile'), $('#openDemoSeats'), $('#openDemoPricing'), $('#openDemoSecurity')]
-      .forEach(btn => btn?.addEventListener('click', () => openDemo()));
-
-    $('#openDemoSeats')?.addEventListener('click', () => {
-      const s = seats.find(x => x.id === selectedSeatId);
-      openDemo(`Seat: ${s?.name || 'Selected seat'}`);
-    });
-
-    closeDemo?.addEventListener('click', closeDemoModal);
-    demoModal?.addEventListener('click', (e) => {
-      if (e.target === demoModal) closeDemoModal();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && demoModal.getAttribute('aria-hidden') === 'false') closeDemoModal();
-    });
-
-    demoForm?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const payload = {
-        name: $('#demoName').value.trim(),
-        email: $('#demoEmail').value.trim(),
-        company: $('#demoCompany').value.trim(),
-        notes: $('#demoNotes').value.trim(),
-        at: new Date().toISOString()
-      };
-      try{
-        const existing = JSON.parse(localStorage.getItem('scanista_demo_requests') || '[]');
-        existing.unshift(payload);
-        localStorage.setItem('scanista_demo_requests', JSON.stringify(existing.slice(0, 25)));
-      }catch(_){ /* ignore */ }
-
-      appendLog('Lead', `Demo request submitted for <span class="text-white font-semibold">${payload.email}</span>.`);
-      demoMsg.classList.remove('hidden');
-    });
-
-    // ---------- Contact form (footer) ----------
-    const contactForm = $('#contactForm');
-    const contactMsg = $('#contactMsg');
-    contactForm?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const payload = {
-        email: $('#contactEmail').value.trim(),
-        company: $('#contactCompany').value.trim(),
-        at: new Date().toISOString()
-      };
-      try{
-        const existing = JSON.parse(localStorage.getItem('scanista_contact') || '[]');
-        existing.unshift(payload);
-        localStorage.setItem('scanista_contact', JSON.stringify(existing.slice(0, 25)));
-      }catch(_){ /* ignore */ }
-      contactMsg.classList.remove('hidden');
-      setTimeout(() => contactMsg.classList.add('hidden'), 2200);
-      appendLog('Lead', `Contact submitted: <span class="text-white font-semibold">${payload.email}</span>.`);
-      contactForm.reset();
-    });
-
-    // ---------- Misc ----------
-    $('#year').textContent = String(new Date().getFullYear());
-
-    // Close mobile menu on scroll to keep tidy
-    window.addEventListener('scroll', () => {
-      if (!mobileMenu.classList.contains('hidden')){
-        mobileMenu.classList.add('hidden');
-        mobileBtn.setAttribute('aria-expanded', 'false');
-      }
-    }, { passive:true });
-  </script>
 </body>
 </html>
